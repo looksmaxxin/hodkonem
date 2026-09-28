@@ -1,0 +1,23 @@
+<%- include('partials/header', { title: 'Страница не найдена', bodyClass: 'page-404' }) %>
+
+<section class="not-found">
+  <div class="container not-found__inner">
+    <div class="not-found__visual" aria-hidden="true">
+      <span class="not-found__code">404</span>
+      <span class="not-found__mark"><img src="/images/logo-mark.svg" alt="" width="104" height="104"></span>
+      <span class="not-found__dice not-found__dice--one"></span>
+      <span class="not-found__dice not-found__dice--two"></span>
+      <span class="not-found__dice not-found__dice--three"></span>
+    </div>
+    <p class="eyebrow">Ход не туда</p>
+    <h1 class="not-found__title">Похоже, эта фигура вышла за пределы доски</h1>
+    <p class="not-found__text">Страница не найдена или была перемещена. Вернитесь на главную или загляните в каталог — там всегда есть во что сыграть.</p>
+    <div class="not-found__actions">
+      <a class="btn btn--primary btn--lg" href="/">На главную</a>
+      <a class="btn btn--ghost btn--lg" href="/catalog">В каталог <%- icons.arrowRight %></a>
+    </div>
+    <p class="not-found__hint">Возможно, вы искали <a href="/catalog">каталог игр</a> или <a href="/contacts">контакты магазина</a>?</p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

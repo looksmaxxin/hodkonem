@@ -1,0 +1,20 @@
+<%- include('partials/header', { title: typeof title !== 'undefined' && title ? title : 'Ошибка', bodyClass: 'page-error' }) %>
+
+<section class="error-page">
+  <div class="container error-page__inner">
+    <div class="error-page__visual" aria-hidden="true">
+      <span class="error-page__code"><%= typeof status !== 'undefined' ? status : 500 %></span>
+      <span class="error-page__mark"><img src="/images/logo-mark.svg" alt="" width="92" height="92"></span>
+    </div>
+    <p class="eyebrow"><%= status === 403 ? 'Доступ ограничен' : (status >= 500 ? 'Техническая пауза' : 'Что-то пошло не так') %></p>
+    <h1 class="error-page__title"><%= status === 403 ? 'Доступ запрещён' : (status >= 500 ? 'У нас возникла небольшая заминка' : 'Не получилось выполнить запрос') %></h1>
+    <p class="error-page__text"><%= typeof message !== 'undefined' && message ? message : 'Попробуйте обновить страницу или вернуться на главную.' %></p>
+    <div class="error-page__actions">
+      <a class="btn btn--primary btn--lg" href="/">На главную</a>
+      <a class="btn btn--ghost btn--lg" href="/catalog">В каталог <%- icons.arrowRight %></a>
+      <% if (status === 403) { %><a class="btn btn--dark btn--lg" href="/login">Войти под другим аккаунтом</a><% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,16 @@
+# Зависимости (устанавливаются командой npm install)
+node_modules/
+
+# Служебные и временные файлы
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp
+data/*.tmp
+
+# Сессии и локальные секреты
+.env
+.env.*
