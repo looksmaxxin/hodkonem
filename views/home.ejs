@@ -1,0 +1,166 @@
+<%- include('partials/header', { title: 'Главная', bodyClass: 'page-home' }) %>
+
+<!-- HERO: слайдер из трёх слайдов -->
+<section class="hero" aria-label="Главные предложения магазина">
+  <div class="container">
+    <h1 class="sr-only">Ход конём — магазин настольных игр. Игра, которая собирает друзей</h1>
+
+    <div class="hero-slider" id="hero-slider" data-autoplay="6500" aria-roledescription="карусель" aria-label="Слайдер главной страницы">
+      <div class="hero-slider__track">
+        <% slides.forEach(function (slide, index) { %>
+          <article class="hero-slide <%= index === 0 ? 'is-active' : '' %>" data-slide="<%= index %>" style="background-image: url('<%= slide.image %>')" aria-hidden="<%= index === 0 ? 'false' : 'true' %>" aria-label="Слайд <%= index + 1 %> из <%= slides.length %>">
+            <div class="hero-slide__overlay" aria-hidden="true"></div>
+            <div class="hero-slide__content">
+              <p class="hero-slide__eyebrow"><span class="hero-slide__eyebrow-line" aria-hidden="true"></span><%= slide.eyebrow %></p>
+              <h2 class="hero-slide__title"><%= slide.titleBefore %><em><%= slide.titleAccent %></em></h2>
+              <p class="hero-slide__text"><%= slide.text %></p>
+              <div class="hero-slide__actions">
+                <a class="btn btn--primary btn--lg" href="<%= slide.primary.href %>" tabindex="<%= index === 0 ? '0' : '-1' %>"><%= slide.primary.label %> <%- icons.arrowRight %></a>
+                <% if (slide.secondary) { %>
+                  <a class="btn btn--outline-light btn--lg" href="<%= slide.secondary.href %>" tabindex="<%= index === 0 ? '0' : '-1' %>"><%= slide.secondary.label %></a>
+                <% } %>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+
+      <div class="hero-slider__controls">
+        <div class="hero-slider__dots" role="tablist" aria-label="Выбор слайда">
+          <% slides.forEach(function (slide, index) { %>
+            <button type="button" class="hero-slider__dot <%= index === 0 ? 'is-active' : '' %>" data-slide-to="<%= index %>" role="tab" aria-label="Слайд <%= index + 1 %>: <%= slide.eyebrow %>" aria-selected="<%= index === 0 ? 'true' : 'false' %>" aria-current="<%= index === 0 ? 'true' : 'false' %>"></button>
+          <% }) %>
+        </div>
+        <div class="hero-slider__nav">
+          <span class="hero-slider__counter" aria-live="polite"><strong data-slide-current>01</strong><span class="hero-slider__counter-sep">/</span><span><%= String(slides.length).padStart(2, '0') %></span></span>
+          <button type="button" class="hero-slider__arrow" data-slide-prev aria-label="Предыдущий слайд"><%- icons.arrowLeft %></button>
+          <button type="button" class="hero-slider__arrow" data-slide-next aria-label="Следующий слайд"><%- icons.arrowRight %></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Магазин в цифрах -->
+    <div class="hero-stats" aria-label="Магазин в цифрах">
+      <div class="hero-stat">
+        <span class="hero-stat__value"><%= available %></span>
+        <span class="hero-stat__label">игр и наборов<br>в наличии</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat__value"><%= stats.categories %></span>
+        <span class="hero-stat__label">категории<br>на любой вкус</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat__value"><%= stats.countries %></span>
+        <span class="hero-stat__label">стран-<br>производителей</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat__value"><%= stats.products %></span>
+        <span class="hero-stat__label">позиций<br>в каталоге</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Популярные игры -->
+<section class="section section--popular" id="popular">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__text">
+        <p class="eyebrow">Выбор покупателей</p>
+        <h2 class="section-title">Популярные игры</h2>
+        <p class="section-sub">Эти наборы чаще всего заказывают в «Ход конём» — их выбирают за интересные правила и отличное настроение.</p>
+      </div>
+      <a class="link-more" href="/catalog">Весь каталог <%- icons.arrowRight %></a>
+    </div>
+
+    <div class="product-grid product-grid--4">
+      <% popular.forEach(function (product) { %>
+        <%- include('partials/product-card', { product: product }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Категории -->
+<section class="section section--categories">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__text">
+        <p class="eyebrow">На любой вкус и повод</p>
+        <h2 class="section-title">Категории игр</h2>
+        <p class="section-sub">От глубоких стратегий до шумных вечеринок — выберите настроение, а остальное мы подскажем.</p>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      <% categories.forEach(function (category, index) { %>
+        <a class="category-card category-card--<%= category.slug %>" href="/catalog?category=<%= category.slug %>">
+          <span class="category-card__num" aria-hidden="true">0<%= index + 1 %></span>
+          <span class="category-card__icon" aria-hidden="true"><%- icons[category.icon] || icons.dice %></span>
+          <h3 class="category-card__name"><%= category.name %></h3>
+          <p class="category-card__desc"><%= category.description %></p>
+          <span class="category-card__footer">
+            <span class="category-card__count"><%= category.count %> <%= plural(category.count, 'товар', 'товара', 'товаров') %> в наличии</span>
+            <span class="category-card__arrow" aria-hidden="true"><%- icons.arrowRight %></span>
+          </span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Преимущества -->
+<section class="section section--benefits">
+  <div class="container">
+    <div class="benefits-layout">
+      <div class="benefits-intro">
+        <p class="eyebrow">Почему «Ход конём»</p>
+        <h2 class="section-title">Заботимся о том, чтобы игра приносила радость</h2>
+        <p class="benefits-intro__text">Мы не просто продаём коробки с играми. Помогаем выбрать подходящую, проверяем комплектацию и красиво упаковываем подарок — чтобы вечер удался с первого хода.</p>
+        <ul class="benefits-intro__list">
+          <li><%- icons.check %> Проверяем каждую коробку перед отправкой</li>
+          <li><%- icons.check %> Подбираем игру под возраст и компанию</li>
+          <li><%- icons.check %> Упакуем в подарок и добавим открытку</li>
+        </ul>
+        <a class="btn btn--dark" href="/contacts">Задать вопрос <%- icons.arrowRight %></a>
+      </div>
+
+      <div class="benefits-list">
+        <% benefits.forEach(function (benefit, index) { %>
+          <article class="benefit-card">
+            <span class="benefit-card__num" aria-hidden="true">0<%= index + 1 %></span>
+            <span class="benefit-card__icon" aria-hidden="true"><%- icons[benefit.icon] %></span>
+            <div class="benefit-card__body">
+              <h3 class="benefit-card__title"><%= benefit.title %></h3>
+              <p class="benefit-card__text"><%= benefit.text %></p>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Призыв к действию -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-banner__decor" aria-hidden="true">
+        <span class="cta-dice cta-dice--one"></span>
+        <span class="cta-dice cta-dice--two"></span>
+        <span class="cta-dice cta-dice--three"></span>
+      </div>
+      <div class="cta-banner__text">
+        <p class="eyebrow eyebrow--light">Поможем с выбором</p>
+        <h2 class="cta-banner__title">Не знаете, какую игру выбрать?</h2>
+        <p class="cta-banner__desc">Расскажите, для кого и какой повод, — подберём идеальный вариант, проверим наличие и упакуем в подарок.</p>
+      </div>
+      <div class="cta-banner__actions">
+        <a class="btn btn--primary btn--lg" href="/contacts">Подобрать игру <%- icons.arrowRight %></a>
+        <a class="btn btn--outline-light btn--lg" href="/catalog">Смотреть каталог</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

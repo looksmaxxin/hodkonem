@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' && title ? title + ' — Ход конём' : 'Ход конём — магазин настольных игр' %></title>
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : site.description %>">
+  <meta name="theme-color" content="#1B1F3B">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- Верхняя информационная полоса -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span class="topbar__item topbar__item--delivery">
+        <%- icons.truck %>
+        <span>Бесплатная доставка по Владимиру при заказе от 5 000 ₽</span>
+      </span>
+      <span class="topbar__item topbar__item--right">
+        <span class="topbar__hours"><%- icons.clock %> <span><%= contacts.hoursShort %></span></span>
+        <span class="topbar__sep" aria-hidden="true"></span>
+        <a class="topbar__phone" href="<%= contacts.phoneHref %>"><%= contacts.phone %></a>
+      </span>
+    </div>
+  </div>
+
+  <!-- Шапка сайта -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="/" aria-label="Ход конём — на главную">
+        <img class="brand__logo" src="/images/logo.svg" alt="Ход конём — магазин настольных игр" width="260" height="68">
+      </a>
+
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="main-nav__link <%= currentPath === '/' ? 'is-active' : '' %>" href="/" <%= currentPath === '/' ? 'aria-current="page"' : '' %>>Главная</a>
+        <a class="main-nav__link <%= currentPath.startsWith('/catalog') || currentPath.startsWith('/product') ? 'is-active' : '' %>" href="/catalog" <%= currentPath.startsWith('/catalog') ? 'aria-current="page"' : '' %>>Каталог</a>
+        <a class="main-nav__link <%= currentPath.startsWith('/contacts') ? 'is-active' : '' %>" href="/contacts" <%= currentPath.startsWith('/contacts') ? 'aria-current="page"' : '' %>>Контакты</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="cart-link" href="/cart" aria-label="Корзина, товаров: <%= cartCount %>">
+          <span class="cart-link__icon"><%- icons.cart %></span>
+          <span class="cart-link__text">Корзина</span>
+          <span class="cart-link__badge <%= cartCount > 0 ? 'has-items' : '' %>" data-cart-count><%= cartCount %></span>
+        </a>
+
+        <% if (currentUser) { %>
+          <div class="user-menu">
+            <a class="user-menu__profile" href="/account" title="Личный кабинет">
+              <span class="user-menu__avatar"><%= currentUser.name.trim().charAt(0).toUpperCase() %></span>
+              <span class="user-menu__name"><%= currentUser.name.trim().split(/\s+/)[0] %></span>
+            </a>
+            <% if (currentUser.role === 'admin') { %>
+              <a class="btn btn--dark btn--sm" href="/admin/orders"><%- icons.shield %> Админ-панель</a>
+            <% } else { %>
+              <a class="btn btn--ghost btn--sm" href="/account">Личный кабинет</a>
+            <% } %>
+            <form action="/logout" method="post" class="logout-form">
+              <button type="submit" class="btn btn--ghost btn--sm"><%- icons.logout %> Выйти</button>
+            </form>
+          </div>
+        <% } else { %>
+          <a class="btn btn--ghost btn--sm" href="/login"><%- icons.login %> Войти</a>
+          <a class="btn btn--primary btn--sm" href="/register">Регистрация</a>
+        <% } %>
+      </div>
+
+      <!-- Компактные элементы для планшетов и телефонов -->
+      <div class="site-header__compact">
+        <a class="cart-link cart-link--compact" href="/cart" aria-label="Корзина, товаров: <%= cartCount %>">
+          <span class="cart-link__icon"><%- icons.cart %></span>
+          <span class="cart-link__badge <%= cartCount > 0 ? 'has-items' : '' %>" data-cart-count><%= cartCount %></span>
+        </a>
+        <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Выпадающее меню для мобильных -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+    <div class="container mobile-nav__inner">
+      <a class="mobile-nav__link <%= currentPath === '/' ? 'is-active' : '' %>" href="/">Главная</a>
+      <a class="mobile-nav__link <%= currentPath.startsWith('/catalog') || currentPath.startsWith('/product') ? 'is-active' : '' %>" href="/catalog">Каталог</a>
+      <a class="mobile-nav__link <%= currentPath.startsWith('/contacts') ? 'is-active' : '' %>" href="/contacts">Контакты</a>
+      <a class="mobile-nav__link" href="/cart">Корзина <span class="mobile-nav__count" data-cart-count><%= cartCount %></span></a>
+      <div class="mobile-nav__divider"></div>
+      <% if (currentUser) { %>
+        <div class="mobile-nav__user">
+          <span class="user-menu__avatar"><%= currentUser.name.trim().charAt(0).toUpperCase() %></span>
+          <div><strong><%= fullName(currentUser) %></strong><span><%= currentUser.email %></span></div>
+        </div>
+        <a class="mobile-nav__link" href="/account">Личный кабинет</a>
+        <% if (currentUser.role === 'admin') { %><a class="mobile-nav__link" href="/admin/orders">Админ-панель</a><% } %>
+        <form action="/logout" method="post">
+          <button type="submit" class="btn btn--ghost btn--block">Выйти из аккаунта</button>
+        </form>
+      <% } else { %>
+        <div class="mobile-nav__auth">
+          <a class="btn btn--ghost btn--block" href="/login">Войти</a>
+          <a class="btn btn--primary btn--block" href="/register">Регистрация</a>
+        </div>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="flash-wrap">
+    <div class="container">
+      <%- include('flash') %>
+    </div>
+  </div>
+
+  <main id="main">

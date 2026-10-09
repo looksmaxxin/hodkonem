@@ -1,0 +1,58 @@
+</main>
+
+  <!-- Подвал сайта -->
+  <footer class="site-footer">
+    <div class="container site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-footer__logo-link" aria-label="Ход конём — на главную">
+          <img class="site-footer__logo" src="/images/logo-light.svg" alt="Ход конём — магазин настольных игр" width="260" height="68">
+        </a>
+        <p class="site-footer__about">Настольные игры для тёплых вечеров, шумных компаний и больших приключений. Помогаем выбрать, упаковываем в подарок и доставляем по всей России.</p>
+        <p class="site-footer__tagline">«<%= site.tagline %>»</p>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__title">Каталог</h3>
+        <ul class="site-footer__list">
+          <% footerCategories.forEach(function (category) { %>
+            <li><a href="/catalog?category=<%= category.slug %>"><%= category.name %></a></li>
+          <% }) %>
+          <li><a href="/catalog">Все игры</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h3 class="site-footer__title">Покупателям</h3>
+        <ul class="site-footer__list">
+          <li><a href="/account">Личный кабинет</a></li>
+          <li><a href="/cart">Корзина</a></li>
+          <li><a href="/contacts">Контакты</a></li>
+          <li><a href="/contacts#delivery">Доставка и оплата</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--contacts">
+        <h3 class="site-footer__title">Контакты</h3>
+        <ul class="site-footer__contacts">
+          <li><span class="site-footer__icon"><%- icons.pin %></span><span><%= contacts.address %></span></li>
+          <li><span class="site-footer__icon"><%- icons.phone %></span><a href="<%= contacts.phoneHref %>"><%= contacts.phone %></a></li>
+          <li><span class="site-footer__icon"><%- icons.mail %></span><a href="<%= contacts.emailHref %>"><%= contacts.email %></a></li>
+          <li><span class="site-footer__icon"><%- icons.clock %></span><span>Пн–Пт 10:00–20:00<br>Сб–Вс 11:00–19:00</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container site-footer__bottom">
+      <span>© <%= currentYear %> «Ход конём». <%= site.tagline %>.</span>
+      <span class="site-footer__bottom-right"><%= site.domain %> · учебный проект</span>
+    </div>
+  </footer>
+
+  <div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/js/main.js"></script>
+  <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+    <script src="/js/<%= pageScript %>"></script>
+  <% } %>
+</body>
+</html>

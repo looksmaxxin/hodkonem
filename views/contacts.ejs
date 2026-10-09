@@ -1,0 +1,150 @@
+<%- include('partials/header', { title: 'Контакты', bodyClass: 'page-contacts' }) %>
+
+<!-- Заголовок раздела -->
+<section class="page-hero page-hero--contacts">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span aria-current="page">Контакты</span>
+    </nav>
+    <div class="page-hero__row">
+      <div class="page-hero__text">
+        <p class="eyebrow">Мы рядом</p>
+        <h1 class="page-title">Контакты магазина</h1>
+        <p class="page-lead">Заглядывайте в гости за новинками и хорошим настроением, звоните или пишите — поможем выбрать игру и ответим на любой вопрос.</p>
+      </div>
+      <div class="contacts-hero-card">
+        <span class="contacts-hero-card__icon" aria-hidden="true"><%- icons.pin %></span>
+        <div><span>Мы во Владимире</span><strong><%= contacts.addressShort %></strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--contacts">
+  <div class="container">
+    <div class="contacts-layout">
+      <!-- Контактная информация, карта и доставка -->
+      <div class="contacts-main">
+        <div class="contact-cards">
+          <article class="contact-card">
+            <span class="contact-card__icon" aria-hidden="true"><%- icons.pin %></span>
+            <h3 class="contact-card__title">Адрес магазина</h3>
+            <p class="contact-card__value"><%= contacts.addressLines[0] %><br><%= contacts.addressLines[1] %></p>
+            <span class="contact-card__hint">Вход со стороны Девической улицы, 2 этаж</span>
+          </article>
+          <article class="contact-card">
+            <span class="contact-card__icon" aria-hidden="true"><%- icons.phone %></span>
+            <h3 class="contact-card__title">Телефон</h3>
+            <p class="contact-card__value"><a href="<%= contacts.phoneHref %>"><%= contacts.phone %></a></p>
+            <span class="contact-card__hint">Звонки принимаем в часы работы магазина</span>
+          </article>
+          <article class="contact-card">
+            <span class="contact-card__icon" aria-hidden="true"><%- icons.mail %></span>
+            <h3 class="contact-card__title">Email</h3>
+            <p class="contact-card__value"><a href="<%= contacts.emailHref %>"><%= contacts.email %></a></p>
+            <span class="contact-card__hint">Ответим в течение рабочего дня</span>
+          </article>
+          <article class="contact-card">
+            <span class="contact-card__icon" aria-hidden="true"><%- icons.clock %></span>
+            <h3 class="contact-card__title">Часы работы</h3>
+            <p class="contact-card__value">
+              <% contacts.hours.forEach(function (row, index) { %><%= row.days %>: <%= row.time %><% if (index < contacts.hours.length - 1) { %><br><% } %><% }) %>
+            </p>
+            <span class="contact-card__hint"><%= contacts.hoursNote %></span>
+          </article>
+        </div>
+
+        <!-- Карта -->
+        <div class="map-card">
+          <div class="map-card__head">
+            <div>
+              <h2 class="map-card__title">Как нас найти</h2>
+              <p class="map-card__text"><%= contacts.landmarks %></p>
+            </div>
+            <span class="map-card__badge"><%- icons.pin %> <span><%= contacts.addressShort %></span></span>
+          </div>
+          <div class="map-card__img">
+            <img src="<%= contacts.mapImage %>" alt="<%= contacts.mapAlt %>" width="1200" height="700">
+          </div>
+          <div class="map-card__foot">
+            <span><%- icons.compass %> Ориентиры: Золотые ворота, парк Липки, Девическая улица</span>
+            <span><%- icons.truck %> Бесплатная парковка во дворе</span>
+          </div>
+        </div>
+
+        <!-- Доставка и оплата -->
+        <div class="delivery-info" id="delivery">
+          <div class="section-head section-head--compact">
+            <div class="section-head__text">
+              <p class="eyebrow">Удобно и предсказуемо</p>
+              <h2 class="section-title section-title--sm">Доставка и оплата</h2>
+            </div>
+          </div>
+          <div class="delivery-grid">
+            <% deliveryOptions.forEach(function (option) { %>
+              <article class="delivery-card">
+                <div class="delivery-card__top">
+                  <span class="delivery-card__icon" aria-hidden="true"><%- icons[option.icon] %></span>
+                  <span class="delivery-card__badge"><%= option.badge %></span>
+                </div>
+                <h3 class="delivery-card__title"><%= option.title %></h3>
+                <p class="delivery-card__text"><%= option.text %></p>
+                <span class="delivery-card__price"><%= option.price %></span>
+              </article>
+            <% }) %>
+          </div>
+          <p class="delivery-payment"><span class="delivery-payment__icon" aria-hidden="true"><%- icons.shield %></span><span><strong>Оплата:</strong> <%= paymentNote %></span></p>
+        </div>
+      </div>
+
+      <!-- Форма обратной связи -->
+      <aside class="contact-form-card" id="contact-form-card">
+        <p class="eyebrow">Обратная связь</p>
+        <h2 class="section-title section-title--sm">Напишите нам</h2>
+        <p class="contact-form-card__lead">Подберём игру, подскажем по наличию или поможем с заказом. Ответим на email в течение рабочего дня.</p>
+
+        <div class="form-success" data-contact-success hidden role="status">
+          <span class="form-success__icon" aria-hidden="true"><%- icons.check %></span>
+          <h3 class="form-success__title">Спасибо! Сообщение отправлено</h3>
+          <p class="form-success__text">Мы получили ваше письмо и ответим на указанный email в течение рабочего дня.</p>
+          <button type="button" class="btn btn--ghost btn--block" data-contact-reset>Написать ещё одно сообщение</button>
+        </div>
+
+        <form id="contact-form" class="contact-form" action="/contacts" method="post" novalidate data-contact-form>
+          <div class="form-error form-error--top" data-form-error <%= errors.form ? '' : 'hidden' %>><%- icons.info %> <span><%= errors.form || '' %></span></div>
+
+          <div class="field <%= errors.name ? 'has-error' : '' %>">
+            <label class="field__label" for="contact-name">Ваше имя <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" type="text" id="contact-name" name="name" value="<%= values.name || '' %>" placeholder="Как к вам обращаться" autocomplete="name" maxlength="60" required aria-describedby="contact-name-error">
+            <p class="field-error" id="contact-name-error" data-error-for="name"><%= errors.name || '' %></p>
+          </div>
+
+          <div class="field <%= errors.email ? 'has-error' : '' %>">
+            <label class="field__label" for="contact-email">Email для ответа <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" type="email" id="contact-email" name="email" value="<%= values.email || '' %>" placeholder="name@example.ru" autocomplete="email" maxlength="120" required aria-describedby="contact-email-error">
+            <p class="field-error" id="contact-email-error" data-error-for="email"><%= errors.email || '' %></p>
+          </div>
+
+          <div class="field <%= errors.message ? 'has-error' : '' %>">
+            <label class="field__label" for="contact-message">Сообщение <span class="req" aria-hidden="true">*</span></label>
+            <textarea class="input textarea" id="contact-message" name="message" rows="5" placeholder="Расскажите, что ищете: для кого игра, какой повод, сколько человек за столом..." maxlength="1000" required aria-describedby="contact-message-hint contact-message-error" data-message-input><%= values.message || '' %></textarea>
+            <div class="field__between">
+              <p class="field-hint" id="contact-message-hint">От 5 до 1000 символов</p>
+              <span class="char-counter"><span data-message-length><%= values.message ? values.message.length : 0 %></span> / 1000</span>
+            </div>
+            <p class="field-error" id="contact-message-error" data-error-for="message"><%= errors.message || '' %></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--lg btn--block contact-form__submit" data-submit-button>
+            <span data-submit-text>Отправить сообщение</span>
+            <%- icons.arrowRight %>
+          </button>
+
+          <p class="contact-form-card__note"><%- icons.shield %> <span>Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Мы не передаём их третьим лицам.</span></p>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

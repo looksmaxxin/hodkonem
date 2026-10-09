@@ -1,0 +1,156 @@
+<%- include('partials/header', { title: product.name, bodyClass: 'page-product', metaDescription: product.description }) %>
+
+<!-- Хлебные крошки -->
+<div class="product-breadcrumbs">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span>
+      <a href="/catalog">Каталог</a><span class="breadcrumbs__sep" aria-hidden="true">/</span>
+      <a href="/catalog?category=<%= product.category_slug %>"><%= product.category_name %></a><span class="breadcrumbs__sep" aria-hidden="true">/</span>
+      <span aria-current="page"><%= product.name %></span>
+    </nav>
+  </div>
+</div>
+
+<!-- Карточка товара -->
+<section class="product-page">
+  <div class="container">
+    <div class="product-layout">
+      <!-- Изображение -->
+      <div class="product-gallery">
+        <div class="product-gallery__frame">
+          <span class="product-gallery__chip"><%= product.category_name %></span>
+          <% if (product.stock > 0) { %>
+            <span class="product-gallery__stock"><span class="dot"></span> В наличии</span>
+          <% } else { %>
+            <span class="product-gallery__stock product-gallery__stock--out"><span class="dot"></span> Нет в наличии</span>
+          <% } %>
+          <img class="product-gallery__img" src="<%= productImage(product) %>" alt="<%= product.name %> — обложка настольной игры" width="800" height="1000">
+        </div>
+        <div class="product-gallery__perks">
+          <span><%- icons.truck %> Доставка по России</span>
+          <span><%- icons.gift %> Подарочная упаковка</span>
+          <span><%- icons.shield %> Проверка комплектации</span>
+        </div>
+      </div>
+
+      <!-- Информация о товаре -->
+      <div class="product-info">
+        <div class="product-info__top">
+          <a class="product-info__category" href="/catalog?category=<%= product.category_slug %>"><%- icons.tag %> <%= product.category_name %></a>
+          <span class="product-info__sku">Артикул: <strong><%= product.model %></strong></span>
+        </div>
+
+        <h1 class="product-info__title"><%= product.name %></h1>
+
+        <div class="product-info__rating" aria-label="Популярность товара">
+          <span class="product-info__stars" aria-hidden="true"><%- icons.star %><%- icons.star %><%- icons.star %><%- icons.star %><%- icons.star %></span>
+          <span class="product-info__sold">Купили <strong><%= product.sold %></strong> <%= plural(product.sold, 'раз', 'раза', 'раз') %></span>
+        </div>
+
+        <div class="product-info__price-row">
+          <div class="product-price">
+            <span class="product-price__value"><%= formatPrice(product.price) %></span>
+            <span class="product-price__note">цена за 1 шт.</span>
+          </div>
+          <% if (product.stock > 0) { %>
+            <span class="stock-badge stock-badge--in"><span class="stock-badge__dot"></span>В наличии: <%= product.stock %> <%= plural(product.stock, 'шт.', 'шт.', 'шт.') %></span>
+          <% } else { %>
+            <span class="stock-badge stock-badge--out"><span class="stock-badge__dot"></span>Товара нет в наличии</span>
+          <% } %>
+        </div>
+
+        <div class="product-info__description">
+          <% String(product.description).split(/\n+/).forEach(function (paragraph) { %>
+            <p><%= paragraph %></p>
+          <% }) %>
+        </div>
+
+        <!-- Характеристики -->
+        <div class="product-specs">
+          <h2 class="product-specs__title">Характеристики</h2>
+          <dl class="product-specs__list">
+            <div class="product-specs__row">
+              <dt>Страна-производитель</dt>
+              <dd><%= product.country %></dd>
+            </div>
+            <div class="product-specs__row">
+              <dt>Год выпуска</dt>
+              <dd><%= product.year %></dd>
+            </div>
+            <div class="product-specs__row">
+              <dt>Модель</dt>
+              <dd><%= product.model %></dd>
+            </div>
+            <div class="product-specs__row">
+              <dt>Артикул</dt>
+              <dd><%= product.model %></dd>
+            </div>
+            <div class="product-specs__row">
+              <dt>Категория</dt>
+              <dd><a href="/catalog?category=<%= product.category_slug %>"><%= product.category_name %></a></dd>
+            </div>
+            <div class="product-specs__row">
+              <dt>Наличие</dt>
+              <dd><%= product.stock > 0 ? 'В наличии — ' + product.stock + ' шт.' : 'Нет в наличии' %></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Покупка -->
+        <% if (product.stock > 0) { %>
+          <form action="/cart/add" method="post" class="product-buy js-add-to-cart" data-product-name="<%= product.name %>">
+            <input type="hidden" name="product_id" value="<%= product.id %>">
+            <div class="product-buy__qty">
+              <span class="product-buy__label" id="qty-label">Количество</span>
+              <div class="qty-stepper" data-qty-stepper>
+                <button type="button" class="qty-stepper__btn" data-qty-dec aria-label="Уменьшить количество"><%- icons.minus %></button>
+                <input class="qty-stepper__input" type="number" name="qty" value="1" min="1" max="<%= product.stock %>" inputmode="numeric" aria-labelledby="qty-label" data-qty-input>
+                <button type="button" class="qty-stepper__btn" data-qty-inc aria-label="Увеличить количество"><%- icons.plus %></button>
+              </div>
+              <span class="product-buy__hint">В наличии <%= product.stock %> <%= plural(product.stock, 'шт.', 'шт.', 'шт.') %></span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg product-buy__btn"><%- icons.cart %> В корзину</button>
+          </form>
+        <% } else { %>
+          <div class="product-out">
+            <p class="product-out__text"><span class="product-out__icon"><%- icons.info %></span> Товара нет в наличии. Загляните в похожие игры или напишите нам — сообщим, когда товар появится.</p>
+            <div class="product-buy product-buy--disabled">
+              <button type="button" class="btn btn--primary btn--lg product-buy__btn" disabled><%- icons.cart %> В корзину</button>
+              <a class="btn btn--ghost btn--lg" href="/contacts">Узнать о поступлении</a>
+            </div>
+          </div>
+        <% } %>
+
+        <ul class="product-info__perks">
+          <li><span class="product-info__perk-icon"><%- icons.truck %></span><span><strong>Доставка по Владимиру</strong> — от 300 ₽, бесплатно при заказе от 5 000 ₽</span></li>
+          <li><span class="product-info__perk-icon"><%- icons.gift %></span><span><strong>Подарочная упаковка</strong> — бесплатно по запросу</span></li>
+          <li><span class="product-info__perk-icon"><%- icons.shield %></span><span><strong>Проверяем комплектацию</strong> перед каждой отправкой</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Похожие товары -->
+<% if (similar.length) { %>
+  <section class="section section--similar">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Вам может понравиться</p>
+          <h2 class="section-title">Похожие игры</h2>
+          <p class="section-sub">Подобрали ещё несколько вариантов из категории «<%= product.category_name %>» и не только.</p>
+        </div>
+        <a class="link-more" href="/catalog?category=<%= product.category_slug %>">Смотреть категорию <%- icons.arrowRight %></a>
+      </div>
+      <div class="product-grid product-grid--4">
+        <% similar.forEach(function (item) { %>
+          <%- include('partials/product-card', { product: item }) %>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<%- include('partials/footer') %>

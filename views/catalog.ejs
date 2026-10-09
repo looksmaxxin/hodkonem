@@ -1,0 +1,83 @@
+<%- include('partials/header', { title: 'Каталог', bodyClass: 'page-catalog' }) %>
+
+<!-- Заголовок раздела -->
+<section class="page-hero page-hero--catalog">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span aria-current="page">Каталог</span>
+    </nav>
+    <div class="page-hero__row">
+      <div class="page-hero__text">
+        <p class="eyebrow">Ассортимент магазина</p>
+        <h1 class="page-title">Каталог настольных игр</h1>
+        <p class="page-lead">Стратегии, семейные и пати-игры, а также аксессуары. В каталоге показаны только товары, которые есть в наличии, — можно заказывать прямо сейчас.</p>
+      </div>
+      <div class="page-hero__stamp" aria-hidden="true">
+        <span class="page-hero__stamp-num"><%= totalAvailable %></span>
+        <span class="page-hero__stamp-label">товаров<br>в наличии</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--catalog">
+  <div class="container">
+    <!-- Фильтр по категориям и сортировка -->
+    <div class="catalog-toolbar">
+      <div class="filter-chips" role="group" aria-label="Фильтр по категориям">
+        <a class="filter-chip <%= !activeCategory ? 'is-active' : '' %>" href="/catalog<%= sort !== 'new' ? '?sort=' + sort : '' %>" <%= !activeCategory ? 'aria-current="true"' : '' %>>
+          Все игры <span class="filter-chip__count"><%= totalAvailable %></span>
+        </a>
+        <% categories.forEach(function (category) { %>
+          <a class="filter-chip <%= activeCategory === category.slug ? 'is-active' : '' %>" href="/catalog?category=<%= category.slug %><%= sort !== 'new' ? '&amp;sort=' + sort : '' %>" <%= activeCategory === category.slug ? 'aria-current="true"' : '' %>>
+            <%= category.name %> <span class="filter-chip__count"><%= category.count %></span>
+          </a>
+        <% }) %>
+      </div>
+
+      <form class="sort-form" action="/catalog" method="get" data-sort-form>
+        <% if (activeCategory) { %><input type="hidden" name="category" value="<%= activeCategory %>"><% } %>
+        <label for="sort-select" class="sort-form__label"><%- icons.filter %> <span>Сортировка</span></label>
+        <div class="select-wrap">
+          <select name="sort" id="sort-select" class="sort-select" data-sort-select>
+            <% sortOptions.forEach(function (option) { %>
+              <option value="<%= option.value %>" <%= sort === option.value ? 'selected' : '' %>><%= option.label %></option>
+            <% }) %>
+          </select>
+          <span class="select-wrap__arrow" aria-hidden="true"><%- icons.chevronDown %></span>
+        </div>
+        <button type="submit" class="btn btn--ghost btn--sm no-js-only">Применить</button>
+      </form>
+    </div>
+
+    <!-- Счётчик и сброс фильтра -->
+    <div class="catalog-meta">
+      <p class="catalog-count">
+        Показано <strong><%= total %></strong> <%= plural(total, 'товар', 'товара', 'товаров') %><% if (activeCategory) { %> из <%= totalAvailable %><% } %>
+      </p>
+      <% if (activeCategory) { %>
+        <a class="catalog-reset" href="/catalog<%= sort !== 'new' ? '?sort=' + sort : '' %>">Сбросить фильтр <%- icons.close %></a>
+      <% } %>
+    </div>
+
+    <% if (products.length) { %>
+      <div class="product-grid product-grid--4">
+        <% products.forEach(function (product) { %>
+          <%- include('partials/product-card', { product: product }) %>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state empty-state--catalog">
+        <span class="empty-state__icon" aria-hidden="true"><%- icons.dice %></span>
+        <h2 class="empty-state__title">В этой категории пока нет товаров в наличии</h2>
+        <p class="empty-state__text">Мы уже везём новые игры. Загляните в другие категории или напишите нам — сообщим, когда всё появится.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="/catalog">Показать все игры</a>
+          <a class="btn btn--ghost" href="/contacts">Написать нам</a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

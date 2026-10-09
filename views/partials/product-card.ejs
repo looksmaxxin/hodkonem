@@ -1,0 +1,26 @@
+<article class="product-card">
+  <a class="product-card__media" href="/product/<%= product.id %>" aria-label="<%= product.name %> — открыть карточку товара">
+    <img class="product-card__img" src="<%= productImage(product) %>" alt="<%= product.name %> — обложка настольной игры" width="800" height="1000">
+    <span class="product-card__category"><%= product.category_name %></span>
+    <% if (product.sold >= 45) { %>
+      <span class="product-card__badge"><%- icons.star %> Хит продаж</span>
+    <% } %>
+  </a>
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__model"><%= product.model %></span>
+      <% if (product.year) { %><span class="product-card__year"><%= product.year %></span><% } %>
+    </div>
+    <h3 class="product-card__title"><a href="/product/<%= product.id %>"><%= product.name %></a></h3>
+    <div class="product-card__footer">
+      <span class="product-card__price"><%= formatPrice(product.price) %></span>
+      <form action="/cart/add" method="post" class="js-add-to-cart" data-product-name="<%= product.name %>">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <input type="hidden" name="qty" value="1">
+        <button type="submit" class="product-card__add" aria-label="Добавить «<%= product.name %>» в корзину" title="Добавить в корзину">
+          <%- icons.cart %>
+        </button>
+      </form>
+    </div>
+  </div>
+</article>
