@@ -1,0 +1,120 @@
+<%- include('partials/header', { title: 'Регистрация', bodyClass: 'page-auth' }) %>
+
+<section class="auth-section">
+  <div class="container">
+    <nav class="breadcrumbs auth-breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span aria-current="page">Регистрация</span>
+    </nav>
+
+    <div class="auth-card">
+      <!-- Левая декоративная панель -->
+      <aside class="auth-aside" aria-label="Преимущества аккаунта">
+        <div class="auth-aside__decor" aria-hidden="true">
+          <span class="auth-dice auth-dice--one"></span>
+          <span class="auth-dice auth-dice--two"></span>
+          <span class="auth-aside__ring"></span>
+        </div>
+        <a class="auth-aside__logo" href="/" aria-label="Ход конём — на главную">
+          <img src="/images/logo-light.svg" alt="Ход конём — магазин настольных игр" width="240" height="64">
+        </a>
+        <div class="auth-aside__content">
+          <p class="eyebrow eyebrow--light">Клуб «Ход конём»</p>
+          <h2 class="auth-aside__title">Присоединяйтесь<br>к клубу настольных игр</h2>
+          <p class="auth-aside__text">Создайте аккаунт, чтобы оформлять заказы в пару кликов и следить за их статусом.</p>
+          <ul class="auth-aside__list">
+            <li><span class="auth-aside__check"><%- icons.check %></span><span><strong>Личный кабинет</strong> и история всех заказов</span></li>
+            <li><span class="auth-aside__check"><%- icons.check %></span><span><strong>Быстрое оформление</strong> — пароль подтверждает заказ</span></li>
+            <li><span class="auth-aside__check"><%- icons.check %></span><span><strong>Забота о заказе</strong> — от подтверждения до доставки</span></li>
+          </ul>
+        </div>
+        <p class="auth-aside__quote">«Игра, которая собирает друзей»</p>
+      </aside>
+
+      <!-- Форма регистрации -->
+      <div class="auth-form-panel">
+        <div class="auth-form-panel__head">
+          <p class="eyebrow">Новый покупатель</p>
+          <h1 class="auth-title">Создать аккаунт</h1>
+          <p class="auth-subtitle">Уже есть аккаунт? <a class="auth-link" href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Войти</a></p>
+        </div>
+
+        <div class="form-error form-error--top" data-form-error <%= errors.form ? '' : 'hidden' %>><%- icons.info %> <span><%= errors.form || '' %></span></div>
+
+        <form id="register-form" class="auth-form" action="/register" method="post" novalidate data-auth-form="register" data-api="/api/register">
+          <div class="form-row form-row--2">
+            <div class="field <%= errors.surname ? 'has-error' : '' %>">
+              <label class="field__label" for="surname">Фамилия <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" type="text" id="surname" name="surname" value="<%= values.surname || '' %>" placeholder="Петров" autocomplete="family-name" maxlength="50" required aria-describedby="surname-error">
+              <p class="field-error" id="surname-error" data-error-for="surname"><%= errors.surname || '' %></p>
+            </div>
+            <div class="field <%= errors.name ? 'has-error' : '' %>">
+              <label class="field__label" for="name">Имя <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" type="text" id="name" name="name" value="<%= values.name || '' %>" placeholder="Иван" autocomplete="given-name" maxlength="50" required aria-describedby="name-error">
+              <p class="field-error" id="name-error" data-error-for="name"><%= errors.name || '' %></p>
+            </div>
+          </div>
+
+          <div class="field <%= errors.patronymic ? 'has-error' : '' %>">
+            <label class="field__label" for="patronymic">Отчество <span class="field__optional">необязательно</span></label>
+            <input class="input" type="text" id="patronymic" name="patronymic" value="<%= values.patronymic || '' %>" placeholder="Сергеевич" autocomplete="additional-name" maxlength="50" aria-describedby="patronymic-error">
+            <p class="field-error" id="patronymic-error" data-error-for="patronymic"><%= errors.patronymic || '' %></p>
+          </div>
+
+          <div class="form-row form-row--2">
+            <div class="field <%= errors.login ? 'has-error' : '' %>">
+              <label class="field__label" for="login">Логин <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" type="text" id="login" name="login" value="<%= values.login || '' %>" placeholder="ivan-petrov" autocomplete="username" maxlength="20" required aria-describedby="login-hint login-error">
+              <p class="field-hint" id="login-hint">Латиница, цифры и дефис — от 3 до 20 символов</p>
+              <p class="field-error" id="login-error" data-error-for="login"><%= errors.login || '' %></p>
+            </div>
+            <div class="field <%= errors.email ? 'has-error' : '' %>">
+              <label class="field__label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" type="email" id="email" name="email" value="<%= values.email || '' %>" placeholder="ivan@example.ru" autocomplete="email" maxlength="120" required aria-describedby="email-hint email-error">
+              <p class="field-hint" id="email-hint">На него придёт информация о заказе</p>
+              <p class="field-error" id="email-error" data-error-for="email"><%= errors.email || '' %></p>
+            </div>
+          </div>
+
+          <div class="form-row form-row--2">
+            <div class="field <%= errors.password ? 'has-error' : '' %>">
+              <label class="field__label" for="password">Пароль <span class="req" aria-hidden="true">*</span></label>
+              <div class="password-field">
+                <input class="input password-field__input" type="password" id="password" name="password" placeholder="Минимум 6 символов" autocomplete="new-password" maxlength="72" required aria-describedby="password-hint password-error">
+                <button type="button" class="password-field__toggle" data-toggle-password aria-label="Показать пароль"><%- icons.eye %></button>
+              </div>
+              <p class="field-hint" id="password-hint">Не менее 6 символов</p>
+              <p class="field-error" id="password-error" data-error-for="password"><%= errors.password || '' %></p>
+            </div>
+            <div class="field <%= errors.password_repeat ? 'has-error' : '' %>">
+              <label class="field__label" for="password_repeat">Повторите пароль <span class="req" aria-hidden="true">*</span></label>
+              <div class="password-field">
+                <input class="input password-field__input" type="password" id="password_repeat" name="password_repeat" placeholder="Ещё раз" autocomplete="new-password" maxlength="72" required aria-describedby="password_repeat-error">
+                <button type="button" class="password-field__toggle" data-toggle-password aria-label="Показать пароль"><%- icons.eye %></button>
+              </div>
+              <p class="field-hint">Пароли должны совпадать</p>
+              <p class="field-error" id="password_repeat-error" data-error-for="password_repeat"><%= errors.password_repeat || '' %></p>
+            </div>
+          </div>
+
+          <div class="field field--checkbox <%= errors.rules ? 'has-error' : '' %>">
+            <label class="checkbox" for="rules">
+              <input type="checkbox" id="rules" name="rules" value="1" <%= values.rules ? 'checked' : '' %> required aria-describedby="rules-error">
+              <span class="checkbox__box" aria-hidden="true"><%- icons.check %></span>
+              <span class="checkbox__text">Я согласен(-на) на обработку персональных данных и принимаю условия работы магазина <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <p class="field-error" id="rules-error" data-error-for="rules"><%= errors.rules || '' %></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--lg btn--block auth-submit" data-submit-button>
+            <span data-submit-text>Зарегистрироваться</span>
+            <%- icons.arrowRight %>
+          </button>
+
+          <p class="auth-form__foot">Уже есть аккаунт? <a class="auth-link" href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Войти в личный кабинет</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
