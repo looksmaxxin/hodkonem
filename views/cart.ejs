@@ -1,0 +1,155 @@
+<%- include('partials/header', { title: 'Корзина', bodyClass: 'page-cart' }) %>
+
+<!-- Заголовок раздела -->
+<section class="page-hero page-hero--cart">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span aria-current="page">Корзина</span>
+    </nav>
+    <div class="page-hero__row">
+      <div class="page-hero__text">
+        <p class="eyebrow">Ваш заказ</p>
+        <h1 class="page-title">Корзина</h1>
+        <p class="page-lead"><%= items.length ? 'Проверьте состав заказа и количество товаров. Оформление занимает меньше минуты.' : 'Здесь появятся игры, которые вы добавите в корзину.' %></p>
+      </div>
+      <% if (items.length) { %>
+        <ol class="steps" aria-label="Шаги оформления заказа">
+          <li class="steps__item is-active"><span class="steps__num">1</span><span>Корзина</span></li>
+          <li class="steps__item"><span class="steps__num">2</span><span>Оформление</span></li>
+          <li class="steps__item"><span class="steps__num">3</span><span>Готово</span></li>
+        </ol>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--cart">
+  <div class="container">
+    <% if (!items.length) { %>
+      <!-- Пустая корзина -->
+      <div class="empty-state empty-state--cart">
+        <span class="empty-state__icon" aria-hidden="true"><%- icons.cart %></span>
+        <h2 class="empty-state__title">В корзине пока пусто</h2>
+        <p class="empty-state__text">Самое время выбрать игру для следующего вечера. В каталоге — стратегии, семейные и пати-игры, а также аксессуары.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary btn--lg" href="/catalog">Перейти в каталог <%- icons.arrowRight %></a>
+          <a class="btn btn--ghost btn--lg" href="/#popular">Популярные игры</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="cart-layout">
+        <!-- Список товаров -->
+        <div class="cart-main">
+          <div class="cart-list-head" aria-hidden="true">
+            <span>Товар</span><span>Количество</span><span>Сумма</span>
+          </div>
+
+          <div class="cart-items">
+            <% items.forEach(function (item) { const p = item.product; %>
+              <article class="cart-item" data-cart-item="<%= p.id %>">
+                <a class="cart-item__media" href="/product/<%= p.id %>" aria-label="<%= p.name %> — открыть карточку">
+                  <img src="<%= productImage(p) %>" alt="<%= p.name %>" width="96" height="120">
+                </a>
+
+                <div class="cart-item__info">
+                  <a class="cart-item__category" href="/catalog?category=<%= p.category_slug %>"><%= p.category_name %></a>
+                  <h2 class="cart-item__name"><a href="/product/<%= p.id %>"><%= p.name %></a></h2>
+                  <p class="cart-item__meta">Артикул: <%= p.model %> · <%= formatPrice(p.price) %> / шт.</p>
+                  <form action="/cart/remove" method="post" class="js-cart-form cart-item__remove-form" data-cart-action="remove" data-product-name="<%= p.name %>">
+                    <input type="hidden" name="product_id" value="<%= p.id %>">
+                    <button type="submit" class="cart-item__remove"><%- icons.trash %> Удалить</button>
+                  </form>
+                </div>
+
+                <div class="cart-item__qty">
+                  <div class="cart-qty" role="group" aria-label="Количество товара «<%= p.name %>»">
+                    <form action="/cart/update" method="post" class="js-cart-form cart-qty__form" data-cart-action="dec" data-product-name="<%= p.name %>">
+                      <input type="hidden" name="product_id" value="<%= p.id %>">
+                      <input type="hidden" name="action" value="dec">
+                      <button type="submit" class="cart-qty__btn" aria-label="Уменьшить количество «<%= p.name %>»" title="<%= item.qty <= 1 ? 'Убрать из корзины' : 'Уменьшить количество' %>"><%- icons.minus %></button>
+                    </form>
+                    <span class="cart-qty__value" aria-live="polite"><%= item.qty %></span>
+                    <form action="/cart/update" method="post" class="js-cart-form cart-qty__form" data-cart-action="inc" data-product-name="<%= p.name %>">
+                      <input type="hidden" name="product_id" value="<%= p.id %>">
+                      <input type="hidden" name="action" value="inc">
+                      <button type="submit" class="cart-qty__btn" aria-label="Увеличить количество «<%= p.name %>»" title="<%= item.qty >= p.stock ? 'Достигнут остаток: ' + p.stock + ' шт.' : 'Увеличить количество' %>" <%= item.qty >= p.stock ? 'disabled' : '' %>><%- icons.plus %></button>
+                    </form>
+                  </div>
+                  <% if (item.qty >= p.stock) { %>
+                    <span class="cart-qty__limit">Максимум <%= p.stock %> шт.</span>
+                  <% } else { %>
+                    <span class="cart-qty__stock">В наличии <%= p.stock %> шт.</span>
+                  <% } %>
+                </div>
+
+                <div class="cart-item__sum">
+                  <span class="cart-item__sum-label">Сумма</span>
+                  <strong><%= formatPrice(item.sum) %></strong>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+
+          <div class="cart-under">
+            <a class="link-more" href="/catalog"><%- icons.arrowLeft %> Продолжить покупки</a>
+            <span class="cart-under__note"><%- icons.shield %> Товары в корзине не резервируются — остаток фиксируется при оформлении заказа.</span>
+          </div>
+        </div>
+
+        <!-- Итог и оформление -->
+        <aside class="cart-aside">
+          <div class="cart-summary">
+            <h2 class="cart-summary__title">Ваш заказ</h2>
+            <dl class="cart-summary__rows">
+              <div><dt>Товаров</dt><dd><%= count %> <%= plural(count, 'шт.', 'шт.', 'шт.') %></dd></div>
+              <div><dt>Позиций</dt><dd><%= items.length %></dd></div>
+              <div><dt>Доставка</dt><dd class="cart-summary__delivery">рассчитаем при подтверждении</dd></div>
+            </dl>
+            <div class="cart-summary__total"><span>Итого</span><strong><%= formatPrice(total) %></strong></div>
+
+            <% if (total >= 5000) { %>
+              <p class="cart-summary__free"><%- icons.truck %> Доставка по Владимиру — бесплатно!</p>
+            <% } else { %>
+              <p class="cart-summary__hint">До бесплатной доставки по Владимиру осталось <strong><%= formatPrice(5000 - total) %></strong></p>
+            <% } %>
+
+            <div class="cart-checkout">
+              <% if (currentUser) { %>
+                <!-- Оформление заказа: пароль подтверждает личность покупателя -->
+                <form id="checkout-form" action="/checkout" method="post" class="checkout-form" novalidate data-checkout-form>
+                  <label class="checkout-form__label" for="checkout-password">Подтвердите заказ паролем от личного кабинета</label>
+                  <div class="password-field <%= errors.password ? 'has-error' : '' %>">
+                    <input class="input password-field__input" type="password" id="checkout-password" name="password" placeholder="Введите пароль" autocomplete="current-password" required aria-describedby="checkout-password-error">
+                    <button type="button" class="password-field__toggle" data-toggle-password aria-label="Показать пароль"><%- icons.eye %></button>
+                  </div>
+                  <p class="field-error" id="checkout-password-error" data-error-for="password"><%= errors.password || '' %></p>
+                  <div class="form-error" data-form-error <%= errors.form ? '' : 'hidden' %>><%- icons.info %> <span><%= errors.form || '' %></span></div>
+                  <button type="submit" class="btn btn--primary btn--lg btn--block checkout-form__submit"><%- icons.check %> Сформировать заказ</button>
+                </form>
+                <p class="cart-summary__secure"><%- icons.shield %> Пароль нужен только для подтверждения личности. В базе хранится его bcrypt-хеш.</p>
+              <% } else { %>
+                <div class="cart-login">
+                  <span class="cart-login__icon" aria-hidden="true"><%- icons.user %></span>
+                  <h3 class="cart-login__title">Войдите, чтобы оформить заказ</h3>
+                  <p class="cart-login__text">Корзина сохранится, а после входа вы сразу вернётесь к оформлению.</p>
+                  <div class="cart-login__actions">
+                    <a class="btn btn--primary btn--block" href="/login?next=%2Fcart">Войти</a>
+                    <a class="btn btn--ghost btn--block" href="/register">Зарегистрироваться</a>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="cart-trust">
+            <div><span class="cart-trust__icon"><%- icons.truck %></span><span><strong>Доставка</strong>курьером или СДЭК</span></div>
+            <div><span class="cart-trust__icon"><%- icons.shield %></span><span><strong>Безопасно</strong>пароль не хранится открыто</span></div>
+            <div><span class="cart-trust__icon"><%- icons.gift %></span><span><strong>В подарок</strong>упакуем бесплатно</span></div>
+          </div>
+        </aside>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

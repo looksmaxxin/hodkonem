@@ -1,0 +1,167 @@
+<%- include('partials/header', { title: 'Личный кабинет', bodyClass: 'page-account' }) %>
+
+<!-- Приветствие -->
+<section class="page-hero page-hero--account">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span aria-current="page">Личный кабинет</span>
+    </nav>
+    <div class="account-hero">
+      <div class="account-hero__avatar" aria-hidden="true"><%= currentUser.name.trim().charAt(0).toUpperCase() %></div>
+      <div class="account-hero__text">
+        <p class="eyebrow">Личный кабинет</p>
+        <h1 class="page-title">Здравствуйте, <%= currentUser.name.trim().split(/\s+/)[0] %>!</h1>
+        <p class="page-lead"><%= fullName(currentUser) %> · <%= currentUser.email %></p>
+      </div>
+      <a class="btn btn--primary btn--lg account-hero__cta" href="/catalog">Выбрать игру <%- icons.arrowRight %></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--account">
+  <div class="container">
+    <div class="account-layout">
+      <!-- Основная колонка: статистика и заказы -->
+      <div class="account-main">
+        <div class="account-stats" aria-label="Статистика заказов">
+          <div class="stat-card stat-card--indigo">
+            <span class="stat-card__label">Всего заказов</span>
+            <span class="stat-card__value"><%= stats.total %></span>
+            <span class="stat-card__hint">за всё время</span>
+          </div>
+          <div class="stat-card stat-card--amber">
+            <span class="stat-card__label">Новые</span>
+            <span class="stat-card__value"><%= stats.new %></span>
+            <span class="stat-card__hint">ожидают подтверждения</span>
+          </div>
+          <div class="stat-card stat-card--teal">
+            <span class="stat-card__label">Подтверждённые</span>
+            <span class="stat-card__value"><%= stats.confirmed %></span>
+            <span class="stat-card__hint">собираем и доставляем</span>
+          </div>
+          <div class="stat-card stat-card--coral">
+            <span class="stat-card__label">Отменённые</span>
+            <span class="stat-card__value"><%= stats.cancelled %></span>
+            <span class="stat-card__hint">с указанием причины</span>
+          </div>
+        </div>
+
+        <div class="account-orders-head">
+          <div>
+            <p class="eyebrow">История покупок</p>
+            <h2 class="section-title section-title--sm">Мои заказы</h2>
+          </div>
+          <p class="account-orders-head__note">Сначала новые. Новый заказ можно удалить — товары вернутся в наличие.</p>
+        </div>
+
+        <% if (!orders.length) { %>
+          <div class="empty-state empty-state--orders">
+            <span class="empty-state__icon" aria-hidden="true"><%- icons.package %></span>
+            <h3 class="empty-state__title">У вас пока нет заказов</h3>
+            <p class="empty-state__text">Выберите первую игру — она появится здесь сразу после оформления, а мы позаботимся о доставке.</p>
+            <div class="empty-state__actions">
+              <a class="btn btn--primary" href="/catalog">Перейти в каталог <%- icons.arrowRight %></a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="orders-list">
+            <% orders.forEach(function (order) { const itemsCount = orderItemsCount(order); const isFresh = newOrderId === order.id; %>
+              <article class="order-card order-card--<%= order.status %> <%= isFresh ? 'is-fresh' : '' %>" id="order-<%= order.id %>">
+                <header class="order-card__head">
+                  <div class="order-card__head-main">
+                    <div class="order-card__title-row">
+                      <h3 class="order-card__title">Заказ № <%= order.id %></h3>
+                      <span class="status-badge status-badge--<%= statusClass(order.status) %>"><span class="status-badge__dot" aria-hidden="true"></span><%= statusLabel(order.status) %></span>
+                      <% if (isFresh) { %><span class="order-card__fresh"><%- icons.sparkles %> Только что оформлен</span><% } %>
+                    </div>
+                    <p class="order-card__date"><%- icons.clock %> <span>Оформлен <%= formatDateTime(order.created_at) %></span></p>
+                  </div>
+                  <div class="order-card__total">
+                    <span>Сумма заказа</span>
+                    <strong><%= formatPrice(order.total) %></strong>
+                  </div>
+                </header>
+
+                <% if (order.status === 'cancelled' && order.cancel_reason) { %>
+                  <div class="cancel-reason" role="note">
+                    <span class="cancel-reason__icon" aria-hidden="true"><%- icons.info %></span>
+                    <div>
+                      <strong>Причина отмены</strong>
+                      <p><%= order.cancel_reason %></p>
+                    </div>
+                  </div>
+                <% } %>
+
+                <ul class="order-items">
+                  <% order.items.forEach(function (item) { %>
+                    <li class="order-item">
+                      <a class="order-item__thumb" href="/product/<%= item.product_id %>" aria-label="<%= item.name %> — открыть карточку">
+                        <img src="<%= item.image %>" alt="<%= item.name %>" width="64" height="80">
+                      </a>
+                      <div class="order-item__info">
+                        <a class="order-item__name" href="/product/<%= item.product_id %>"><%= item.name %></a>
+                        <span class="order-item__meta">Артикул <%= item.model %> · <%= formatPrice(item.price) %> × <%= item.qty %> <%= plural(item.qty, 'шт.', 'шт.', 'шт.') %></span>
+                      </div>
+                      <span class="order-item__sum"><%= formatPrice(item.price * item.qty) %></span>
+                    </li>
+                  <% }) %>
+                </ul>
+
+                <footer class="order-card__foot">
+                  <span class="order-card__summary">Товаров: <strong><%= itemsCount %></strong> <%= plural(itemsCount, 'шт.', 'шт.', 'шт.') %> · Позиций: <%= order.items.length %></span>
+                  <div class="order-card__actions">
+                    <% if (order.status === 'new') { %>
+                      <form action="/account/orders/<%= order.id %>/delete" method="post" class="js-delete-order" data-order-id="<%= order.id %>" data-confirm="Удалить заказ № <%= order.id %>? Товары вернутся в наличие, а заказ исчезнет из истории.">
+                        <button type="submit" class="btn btn--danger-outline btn--sm"><%- icons.trash %> Удалить заказ</button>
+                      </form>
+                    <% } else if (order.status === 'confirmed') { %>
+                      <span class="order-card__note"><%- icons.check %> Заказ подтверждён магазином — ждите звонка для согласования доставки</span>
+                    <% } else { %>
+                      <span class="order-card__note order-card__note--muted"><%- icons.info %> Заказ отменён. Если остались вопросы — напишите нам.</span>
+                    <% } %>
+                  </div>
+                </footer>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Боковая колонка -->
+      <aside class="account-aside">
+        <div class="profile-card">
+          <div class="profile-card__head">
+            <span class="profile-card__avatar" aria-hidden="true"><%= currentUser.name.trim().charAt(0).toUpperCase() %></span>
+            <div class="profile-card__name">
+              <strong><%= fullName(currentUser) %></strong>
+              <span>@<%= currentUser.login %></span>
+            </div>
+          </div>
+          <dl class="profile-card__list">
+            <div><dt>Email</dt><dd><%= currentUser.email %></dd></div>
+            <div><dt>Логин</dt><dd><%= currentUser.login %></dd></div>
+            <div><dt>Статус</dt><dd><span class="profile-card__role"><%= currentUser.role === 'admin' ? 'Администратор' : 'Покупатель' %></span></dd></div>
+            <div><dt>Сумма покупок</dt><dd class="profile-card__spent"><%= formatPrice(stats.spent) %></dd></div>
+            <div><dt>Товаров куплено</dt><dd><%= stats.items %> <%= plural(stats.items, 'шт.', 'шт.', 'шт.') %></dd></div>
+          </dl>
+          <div class="profile-card__actions">
+            <a class="btn btn--dark btn--block" href="/catalog">Перейти в каталог <%- icons.arrowRight %></a>
+            <a class="btn btn--ghost btn--block" href="/cart"><%- icons.cart %> Открыть корзину</a>
+          </div>
+          <% if (currentUser.role === 'admin') { %>
+            <a class="profile-card__admin-link" href="/admin/orders"><%- icons.shield %> Перейти в админ-панель</a>
+          <% } %>
+        </div>
+
+        <div class="help-card">
+          <span class="help-card__icon" aria-hidden="true"><%- icons.chat %></span>
+          <h3 class="help-card__title">Нужна помощь?</h3>
+          <p class="help-card__text">Поможем подобрать игру, уточним статус заказа или соберём подарок.</p>
+          <a class="link-more" href="/contacts">Связаться с нами <%- icons.arrowRight %></a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
