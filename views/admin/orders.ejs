@@ -1,0 +1,163 @@
+<%- include('../partials/admin-header', { title: 'Заказы' }) %>
+
+<!-- Заголовок страницы -->
+<div class="admin-page-head">
+  <div class="admin-page-head__text">
+    <p class="admin-eyebrow">Панель администратора</p>
+    <h1 class="admin-title">Заказы</h1>
+    <p class="admin-subtitle">Подтверждайте новые заказы и отменяйте их с указанием причины. Причина отмены сразу появится в личном кабинете покупателя.</p>
+  </div>
+  <div class="admin-head-stats">
+    <div class="admin-mini-stat">
+      <span class="admin-mini-stat__label">Всего заказов</span>
+      <strong class="admin-mini-stat__value"><%= counts.all %></strong>
+    </div>
+    <div class="admin-mini-stat admin-mini-stat--amber">
+      <span class="admin-mini-stat__label">Ждут подтверждения</span>
+      <strong class="admin-mini-stat__value"><%= counts.new %></strong>
+    </div>
+    <div class="admin-mini-stat admin-mini-stat--teal">
+      <span class="admin-mini-stat__label">Сумма активных заказов</span>
+      <strong class="admin-mini-stat__value admin-mini-stat__value--money"><%= formatPrice(revenue) %></strong>
+    </div>
+  </div>
+</div>
+
+<!-- Фильтр по статусам -->
+<nav class="admin-tabs" aria-label="Фильтр заказов по статусу">
+  <a class="admin-tab <%= status === 'all' ? 'is-active' : '' %>" href="/admin/orders" <%= status === 'all' ? 'aria-current="page"' : '' %>>
+    <span class="admin-tab__label">Все заказы</span><span class="admin-tab__count"><%= counts.all %></span>
+  </a>
+  <a class="admin-tab <%= status === 'new' ? 'is-active' : '' %>" href="/admin/orders?status=new" <%= status === 'new' ? 'aria-current="page"' : '' %>>
+    <span class="admin-tab__dot admin-tab__dot--new" aria-hidden="true"></span><span class="admin-tab__label">Новые</span><span class="admin-tab__count"><%= counts.new %></span>
+  </a>
+  <a class="admin-tab <%= status === 'confirmed' ? 'is-active' : '' %>" href="/admin/orders?status=confirmed" <%= status === 'confirmed' ? 'aria-current="page"' : '' %>>
+    <span class="admin-tab__dot admin-tab__dot--confirmed" aria-hidden="true"></span><span class="admin-tab__label">Подтверждённые</span><span class="admin-tab__count"><%= counts.confirmed %></span>
+  </a>
+  <a class="admin-tab <%= status === 'cancelled' ? 'is-active' : '' %>" href="/admin/orders?status=cancelled" <%= status === 'cancelled' ? 'aria-current="page"' : '' %>>
+    <span class="admin-tab__dot admin-tab__dot--cancelled" aria-hidden="true"></span><span class="admin-tab__label">Отменённые</span><span class="admin-tab__count"><%= counts.cancelled %></span>
+  </a>
+</nav>
+
+<% if (!orders.length) { %>
+  <div class="admin-empty">
+    <span class="admin-empty__icon" aria-hidden="true"><%- icons.package %></span>
+    <h2 class="admin-empty__title">Заказов с таким статусом пока нет</h2>
+    <p class="admin-empty__text">Когда покупатели оформят заказы, они появятся здесь. Пока можно посмотреть все заказы.</p>
+    <a class="btn btn--primary" href="/admin/orders">Показать все заказы</a>
+  </div>
+<% } else { %>
+  <div class="admin-orders">
+    <% orders.forEach(function (order) { const customer = order.user; const backUrl = '/admin/orders' + (status !== 'all' ? '?status=' + status : ''); %>
+      <article class="admin-order admin-order--<%= order.status %>" id="admin-order-<%= order.id %>" data-order-id="<%= order.id %>">
+        <header class="admin-order__head">
+          <div class="admin-order__id">
+            <h2 class="admin-order__num">Заказ № <%= order.id %></h2>
+            <span class="status-badge status-badge--<%= statusClass(order.status) %>"><span class="status-badge__dot" aria-hidden="true"></span><%= statusLabel(order.status) %></span>
+          </div>
+          <div class="admin-order__meta">
+            <span class="admin-order__meta-item"><%- icons.clock %> <span><%= formatDateTime(order.created_at) %></span></span>
+            <span class="admin-order__meta-item"><%- icons.user %> <span><%= customer ? fullName(customer) : 'Покупатель удалён' %></span></span>
+            <% if (customer) { %>
+              <span class="admin-order__meta-item"><%- icons.mail %> <span><%= customer.email %></span></span>
+              <span class="admin-order__meta-item admin-order__meta-item--muted">@<%= customer.login %></span>
+            <% } %>
+          </div>
+        </header>
+
+        <div class="admin-order__body">
+          <!-- Состав заказа -->
+          <div class="admin-order__items">
+            <table class="mini-table">
+              <thead>
+                <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+              </thead>
+              <tbody>
+                <% order.items.forEach(function (item) { %>
+                  <tr>
+                    <td>
+                      <div class="mini-product">
+                        <img class="mini-product__img" src="<%= item.image %>" alt="" width="38" height="48">
+                        <div class="mini-product__info">
+                          <strong><%= item.name %></strong>
+                          <span>Артикул <%= item.model %></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="mini-table__price"><%= formatPrice(item.price) %></td>
+                    <td><span class="mini-table__qty">× <%= item.qty %></span></td>
+                    <td class="mini-table__sum"><%= formatPrice(item.price * item.qty) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Сумма, причина отмены и действия -->
+          <div class="admin-order__side">
+            <div class="admin-order__summary">
+              <span class="admin-order__count">Товаров: <strong><%= order.itemsCount %></strong> <%= plural(order.itemsCount, 'шт.', 'шт.', 'шт.') %></span>
+              <div class="admin-order__total"><span>Сумма заказа</span><strong><%= formatPrice(order.total) %></strong></div>
+            </div>
+
+            <% if (order.status === 'cancelled' && order.cancel_reason) { %>
+              <div class="cancel-reason cancel-reason--admin" role="note">
+                <span class="cancel-reason__icon" aria-hidden="true"><%- icons.info %></span>
+                <div>
+                  <strong>Причина отмены</strong>
+                  <p><%= order.cancel_reason %></p>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="admin-order__actions">
+              <% if (order.status === 'new') { %>
+                <form action="/admin/orders/<%= order.id %>/confirm" method="post" class="js-admin-confirm admin-order__action-form" data-order-id="<%= order.id %>">
+                  <input type="hidden" name="redirect" value="<%= backUrl %>">
+                  <button type="submit" class="btn btn--teal btn--sm"><%- icons.check %> Подтвердить</button>
+                </form>
+                <button type="button" class="btn btn--danger-outline btn--sm js-only" data-cancel-order="<%= order.id %>" data-cancel-label="Заказ № <%= order.id %> · <%= customer ? fullName(customer) : 'покупатель' %> · <%= formatPrice(order.total) %>"><%- icons.close %> Отменить</button>
+                <%- include('../partials/cancel-inline', { order: order, status: status }) %>
+              <% } else if (order.status === 'confirmed') { %>
+                <span class="admin-order__done"><%- icons.check %> Заказ подтверждён</span>
+                <button type="button" class="btn btn--danger-outline btn--sm js-only" data-cancel-order="<%= order.id %>" data-cancel-label="Заказ № <%= order.id %> · <%= customer ? fullName(customer) : 'покупатель' %> · <%= formatPrice(order.total) %>"><%- icons.close %> Отменить</button>
+                <%- include('../partials/cancel-inline', { order: order, status: status }) %>
+              <% } else { %>
+                <span class="admin-order__done admin-order__done--muted"><%- icons.info %> Заказ отменён</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<!-- Модальное окно отмены заказа (управляется admin.js) -->
+<div class="cancel-modal" id="cancel-modal" hidden>
+  <div class="cancel-modal__overlay" data-cancel-close></div>
+  <div class="cancel-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title" aria-describedby="cancel-modal-desc">
+    <button type="button" class="cancel-modal__x" data-cancel-close aria-label="Закрыть окно"><%- icons.close %></button>
+    <span class="cancel-modal__icon" aria-hidden="true"><%- icons.info %></span>
+    <h2 class="cancel-modal__title" id="cancel-modal-title">Отменить заказ?</h2>
+    <p class="cancel-modal__subtitle" id="cancel-modal-subtitle"></p>
+    <p class="cancel-modal__note" id="cancel-modal-desc">Товары вернутся в наличие, а покупатель увидит причину отмены в личном кабинете. Отменить заказ можно только один раз.</p>
+
+    <form id="cancel-form" action="/admin/orders/0/cancel" method="post" class="cancel-form" novalidate data-cancel-form>
+      <input type="hidden" name="redirect" value="/admin/orders<%= status !== 'all' ? '?status=' + status : '' %>">
+      <label class="field__label" for="cancel-reason">Причина отмены <span class="req" aria-hidden="true">*</span></label>
+      <textarea class="input textarea" id="cancel-reason" name="reason" rows="3" minlength="3" maxlength="300" placeholder="Например: покупатель попросил перенести доставку на следующую неделю" required></textarea>
+      <div class="field__between">
+        <p class="field-hint">От 3 до 300 символов — причина будет видна покупателю</p>
+        <span class="char-counter"><span data-cancel-count>0</span> / 300</span>
+      </div>
+      <p class="field-error" data-cancel-error role="alert"></p>
+      <div class="cancel-form__actions">
+        <button type="button" class="btn btn--ghost" data-cancel-close>Не отменять</button>
+        <button type="submit" class="btn btn--danger"><%- icons.close %> Отменить заказ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

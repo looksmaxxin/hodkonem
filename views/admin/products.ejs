@@ -1,0 +1,101 @@
+<%- include('../partials/admin-header', { title: 'Товары' }) %>
+
+<!-- Заголовок страницы -->
+<div class="admin-page-head">
+  <div class="admin-page-head__text">
+    <p class="admin-eyebrow">Каталог</p>
+    <h1 class="admin-title">Товары</h1>
+    <p class="admin-subtitle">Управляйте карточками товаров: публикуйте и скрывайте позиции, меняйте цены и остатки, добавляйте новинки. В каталоге видны только опубликованные товары с остатком больше нуля.</p>
+  </div>
+  <div class="admin-page-head__actions">
+    <a class="btn btn--primary btn--lg" href="/admin/products/new"><%- icons.plus %> Добавить товар</a>
+  </div>
+</div>
+
+<!-- Сводка -->
+<div class="admin-summary-row" aria-label="Сводка по товарам">
+  <span class="summary-pill">Всего товаров: <strong><%= counts.all %></strong></span>
+  <span class="summary-pill summary-pill--teal">Опубликовано: <strong><%= counts.published %></strong></span>
+  <span class="summary-pill summary-pill--amber">В наличии: <strong><%= counts.available %></strong></span>
+  <span class="summary-pill summary-pill--muted">Скрыто: <strong><%= counts.hidden %></strong></span>
+</div>
+
+<!-- Таблица товаров -->
+<div class="admin-card admin-table-card">
+  <% if (!products.length) { %>
+    <div class="admin-empty admin-empty--in-card">
+      <span class="admin-empty__icon" aria-hidden="true"><%- icons.dice %></span>
+      <h2 class="admin-empty__title">В каталоге пока нет товаров</h2>
+      <p class="admin-empty__text">Добавьте первый товар — он сразу появится в списке и, если опубликован, на витрине.</p>
+      <a class="btn btn--primary" href="/admin/products/new"><%- icons.plus %> Добавить товар</a>
+    </div>
+  <% } else { %>
+    <div class="table-scroll">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Товар</th>
+            <th scope="col">Категория</th>
+            <th scope="col">Цена</th>
+            <th scope="col">Остаток</th>
+            <th scope="col">Продано</th>
+            <th scope="col">Статус</th>
+            <th scope="col" class="ta-right">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function (product) { %>
+            <tr class="admin-table__row" data-product-row="<%= product.id %>">
+              <td>
+                <div class="admin-product">
+                  <span class="admin-product__thumb">
+                    <img src="<%= productImage(product) %>" alt="" width="46" height="58">
+                  </span>
+                  <div class="admin-product__info">
+                    <% if (product.published) { %>
+                      <a class="admin-product__name" href="/product/<%= product.id %>" target="_blank" rel="noopener" title="Открыть карточку на сайте"><%= product.name %></a>
+                    <% } else { %>
+                      <span class="admin-product__name"><%= product.name %></span>
+                    <% } %>
+                    <span class="admin-product__model"><%= product.model %> · ID <%= product.id %></span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="admin-cat"><%= product.category_name %></span></td>
+              <td><strong class="admin-table__price"><%= formatPrice(product.price) %></strong></td>
+              <td>
+                <span class="stock-pill <%= product.stock <= 0 ? 'stock-pill--zero' : (product.stock <= 5 ? 'stock-pill--low' : 'stock-pill--ok') %>"><%= product.stock %> шт.</span>
+              </td>
+              <td><span class="admin-table__sold"><%= product.sold %></span></td>
+              <td>
+                <div class="status-stack">
+                  <span class="pub-badge <%= product.published ? 'pub-badge--on' : 'pub-badge--off' %>"><span class="pub-badge__dot" aria-hidden="true"></span><%= product.published ? 'Опубликован' : 'Скрыт' %></span>
+                  <% if (product.published && product.stock <= 0) { %><span class="pub-badge pub-badge--warn">Нет в наличии</span><% } %>
+                </div>
+              </td>
+              <td class="ta-right">
+                <div class="row-actions">
+                  <a class="icon-btn" href="/admin/products/<%= product.id %>/edit" title="Редактировать" aria-label="Редактировать товар «<%= product.name %>»"><%- icons.edit %></a>
+                  <form action="/admin/products/<%= product.id %>/toggle" method="post" class="inline-form">
+                    <input type="hidden" name="redirect" value="/admin/products">
+                    <button type="submit" class="icon-btn <%= product.published ? 'icon-btn--warn' : 'icon-btn--teal' %>" title="<%= product.published ? 'Снять с публикации' : 'Опубликовать' %>" aria-label="<%= product.published ? 'Снять с публикации' : 'Опубликовать' %> товар «<%= product.name %>»"><%- product.published ? icons.eyeOff : icons.eye %></button>
+                  </form>
+                  <form action="/admin/products/<%= product.id %>/delete" method="post" class="inline-form" data-confirm="Удалить товар «<%= product.name %>»? Это действие нельзя отменить. Снимки товара в уже оформленных заказах сохранятся.">
+                    <input type="hidden" name="redirect" value="/admin/products">
+                    <button type="submit" class="icon-btn icon-btn--danger" title="Удалить" aria-label="Удалить товар «<%= product.name %>»"><%- icons.trash %></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-table-foot">
+      <span>Показаны все товары, включая скрытые и отсутствующие в наличии.</span>
+      <span>Скрытые товары не отображаются в каталоге и недоступны для заказа.</span>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/admin-footer') %>

@@ -1,0 +1,153 @@
+<%- include('../partials/admin-header', { title: mode === 'edit' ? 'Редактирование товара' : 'Новый товар' }) %>
+
+<!-- Навигация назад -->
+<nav class="admin-breadcrumbs" aria-label="Навигация по разделу">
+  <a href="/admin/products"><%- icons.arrowLeft %> Все товары</a>
+  <span aria-hidden="true">/</span>
+  <span><%= mode === 'edit' ? 'Редактирование товара' : 'Новый товар' %></span>
+</nav>
+
+<div class="admin-page-head">
+  <div class="admin-page-head__text">
+    <p class="admin-eyebrow">Каталог</p>
+    <h1 class="admin-title"><%= mode === 'edit' ? 'Редактирование товара' : 'Новый товар' %></h1>
+    <p class="admin-subtitle"><%= mode === 'edit' ? 'Измените характеристики и сохраните — обновлённая карточка сразу появится на сайте. Счётчик продаж и дата создания не меняются.' : 'Заполните карточку товара. После сохранения он появится в каталоге, если включена публикация и остаток больше нуля.' %></p>
+  </div>
+</div>
+
+<form class="admin-form" id="product-form" action="<%= mode === 'edit' ? '/admin/products/' + product.id : '/admin/products' %>" method="post" novalidate data-product-form>
+  <div class="admin-form__grid">
+    <!-- Основные поля -->
+    <div class="admin-card admin-form__main">
+      <div class="form-error form-error--top" data-form-error <%= errors.form ? '' : 'hidden' %>><%- icons.info %> <span><%= errors.form || '' %></span></div>
+
+      <h2 class="admin-card__title">Основная информация</h2>
+
+      <div class="field <%= errors.name ? 'has-error' : '' %>">
+        <label class="field__label" for="name">Название товара <span class="req" aria-hidden="true">*</span></label>
+        <input class="input" type="text" id="name" name="name" value="<%= product.name || '' %>" placeholder="Например, «Корона Севера»" maxlength="120" required aria-describedby="name-error">
+        <p class="field-error" id="name-error" data-error-for="name"><%= errors.name || '' %></p>
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field <%= errors.category_id ? 'has-error' : '' %>">
+          <label class="field__label" for="category_id">Категория <span class="req" aria-hidden="true">*</span></label>
+          <div class="select-wrap select-wrap--input">
+            <select class="input select" id="category_id" name="category_id" required aria-describedby="category_id-error" data-category-select>
+              <option value="">Выберите категорию</option>
+              <% categories.forEach(function (category) { %>
+                <option value="<%= category.id %>" data-default-image="<%= defaultProductImage(category.slug) %>" <%= String(product.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %></option>
+              <% }) %>
+            </select>
+            <span class="select-wrap__arrow" aria-hidden="true"><%- icons.chevronDown %></span>
+          </div>
+          <p class="field-error" id="category_id-error" data-error-for="category_id"><%= errors.category_id || '' %></p>
+        </div>
+
+        <div class="field <%= errors.model ? 'has-error' : '' %>">
+          <label class="field__label" for="model">Модель (артикул) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="model" name="model" value="<%= product.model || '' %>" placeholder="HK-STR-07" maxlength="30" required aria-describedby="model-hint model-error">
+          <p class="field-hint" id="model-hint">Буквы, цифры, дефис или пробел — до 30 символов</p>
+          <p class="field-error" id="model-error" data-error-for="model"><%= errors.model || '' %></p>
+        </div>
+      </div>
+
+      <div class="field <%= errors.description ? 'has-error' : '' %>">
+        <label class="field__label" for="description">Описание</label>
+        <textarea class="input textarea" id="description" name="description" rows="5" maxlength="2000" placeholder="Расскажите об игре: о чём она, для кого, сколько длится партия и чем запоминается..."><%= product.description || '' %></textarea>
+        <div class="field__between">
+          <p class="field-hint">До 2000 символов. Показывается на странице товара.</p>
+          <span class="char-counter"><span data-description-length><%= (product.description || '').length %></span> / 2000</span>
+        </div>
+        <p class="field-error" id="description-error" data-error-for="description"><%= errors.description || '' %></p>
+      </div>
+
+      <h2 class="admin-card__title admin-card__title--mt">Цена, остаток и характеристики</h2>
+
+      <div class="form-row form-row--2">
+        <div class="field <%= errors.price ? 'has-error' : '' %>">
+          <label class="field__label" for="price">Цена, ₽ <span class="req" aria-hidden="true">*</span></label>
+          <div class="input-affix">
+            <input class="input" type="number" id="price" name="price" value="<%= product.price %>" placeholder="1990" min="1" max="1000000" step="1" inputmode="numeric" required aria-describedby="price-error">
+            <span class="input-affix__suffix">₽</span>
+          </div>
+          <p class="field-error" id="price-error" data-error-for="price"><%= errors.price || '' %></p>
+        </div>
+
+        <div class="field <%= errors.stock ? 'has-error' : '' %>">
+          <label class="field__label" for="stock">Остаток на складе, шт. <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="number" id="stock" name="stock" value="<%= product.stock %>" placeholder="10" min="0" max="100000" step="1" inputmode="numeric" required aria-describedby="stock-hint stock-error">
+          <p class="field-hint" id="stock-hint">0 — товар опубликован, но недоступен для заказа</p>
+          <p class="field-error" id="stock-error" data-error-for="stock"><%= errors.stock || '' %></p>
+        </div>
+      </div>
+
+      <div class="form-row form-row--2">
+        <div class="field <%= errors.country ? 'has-error' : '' %>">
+          <label class="field__label" for="country">Страна-производитель <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="text" id="country" name="country" value="<%= product.country || '' %>" placeholder="Россия" maxlength="50" required aria-describedby="country-error">
+          <p class="field-error" id="country-error" data-error-for="country"><%= errors.country || '' %></p>
+        </div>
+
+        <div class="field <%= errors.year ? 'has-error' : '' %>">
+          <label class="field__label" for="year">Год выпуска <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" type="number" id="year" name="year" value="<%= product.year %>" placeholder="2025" min="1900" max="2100" step="1" inputmode="numeric" required aria-describedby="year-error">
+          <p class="field-error" id="year-error" data-error-for="year"><%= errors.year || '' %></p>
+        </div>
+      </div>
+
+      <div class="admin-form__note">
+        <span class="admin-form__note-icon" aria-hidden="true"><%- icons.info %></span>
+        <p>Поля, отмеченные <span class="req">*</span>, обязательны. Товар с остатком 0 не показывается в каталоге, но его страница остаётся доступной по прямой ссылке.</p>
+      </div>
+    </div>
+
+    <!-- Боковая колонка: публикация и изображение -->
+    <aside class="admin-form__side">
+      <div class="admin-card">
+        <h2 class="admin-card__title">Публикация</h2>
+        <label class="switch-row" for="is_published">
+          <input type="hidden" name="is_published" value="0">
+          <input class="switch-row__input" type="checkbox" id="is_published" name="is_published" value="1" <%= product.is_published ? 'checked' : '' %>>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="switch-row__text">
+            <strong>Показать в каталоге</strong>
+            <small>Товар появится в каталоге, только если он опубликован и есть в наличии. Скрытые товары недоступны для заказа.</small>
+          </span>
+        </label>
+        <div class="admin-form__status-preview">
+          <span class="pub-badge <%= product.is_published ? 'pub-badge--on' : 'pub-badge--off' %>"><span class="pub-badge__dot" aria-hidden="true"></span><%= product.is_published ? 'Опубликован' : 'Скрыт' %></span>
+          <% if (mode === 'edit') { %><span class="admin-form__status-hint">ID товара: <%= product.id %></span><% } %>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2 class="admin-card__title">Изображение товара</h2>
+        <div class="product-preview">
+          <img id="image-preview" class="product-preview__img" src="<%= productImage(product) %>" alt="Предпросмотр изображения товара" width="240" height="300" data-image-preview>
+          <span class="product-preview__label">Предпросмотр</span>
+        </div>
+        <div class="field <%= errors.image ? 'has-error' : '' %>">
+          <label class="field__label" for="image">Путь к изображению</label>
+          <input class="input" type="text" id="image" name="image" value="<%= product.image || '' %>" placeholder="/images/products/p01.svg" maxlength="200" data-image-input aria-describedby="image-hint image-error">
+          <p class="field-hint" id="image-hint">Локальный путь от корня сайта. Если оставить пустым, будет выбрана обложка по умолчанию для категории.</p>
+          <p class="field-error" id="image-error" data-error-for="image"><%= errors.image || '' %></p>
+        </div>
+        <div class="admin-form__image-tip">
+          <span aria-hidden="true"><%- icons.dice %></span>
+          <p>Готовые обложки лежат в <code>/images/products/p01.svg … p18.svg</code>. Для нового товара можно указать любую из них.</p>
+        </div>
+      </div>
+
+      <div class="admin-form__actions">
+        <button type="submit" class="btn btn--primary btn--lg btn--block" data-submit-button><%- icons.check %> <span data-submit-text><%= mode === 'edit' ? 'Сохранить изменения' : 'Создать товар' %></span></button>
+        <a class="btn btn--ghost btn--block" href="/admin/products">Отмена</a>
+        <% if (mode === 'edit') { %>
+          <a class="admin-form__preview-link" href="/product/<%= product.id %>" target="_blank" rel="noopener">Открыть карточку на сайте <span aria-hidden="true">↗</span></a>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</form>
+
+<%- include('../partials/admin-footer') %>

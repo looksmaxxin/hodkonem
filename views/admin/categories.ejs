@@ -1,0 +1,93 @@
+<%- include('../partials/admin-header', { title: 'Категории' }) %>
+
+<!-- Заголовок страницы -->
+<div class="admin-page-head">
+  <div class="admin-page-head__text">
+    <p class="admin-eyebrow">Каталог</p>
+    <h1 class="admin-title">Категории</h1>
+    <p class="admin-subtitle">Категории используются для фильтра в каталоге и на главной странице. Удалить можно только пустую категорию — сначала перенесите или удалите её товары.</p>
+  </div>
+</div>
+
+<div class="admin-categories-layout">
+  <!-- Форма новой категории -->
+  <div class="admin-card admin-cat-form-card">
+    <h2 class="admin-card__title">Новая категория</h2>
+    <p class="admin-cat-form-card__lead">Добавьте категорию, чтобы покупателям было проще находить нужные игры.</p>
+
+    <form action="/admin/categories" method="post" id="category-form" class="admin-form admin-form--compact" novalidate data-category-form>
+      <div class="field <%= errors.name ? 'has-error' : '' %>">
+        <label class="field__label" for="category-name">Название категории <span class="req" aria-hidden="true">*</span></label>
+        <input class="input" type="text" id="category-name" name="name" value="<%= values.name || '' %>" placeholder="Например, Логические игры" maxlength="50" required aria-describedby="category-name-error">
+        <p class="field-error" id="category-name-error" data-error-for="name"><%= errors.name || '' %></p>
+      </div>
+
+      <div class="field <%= errors.slug ? 'has-error' : '' %>">
+        <label class="field__label" for="category-slug">Slug <span class="field__optional">необязательно</span></label>
+        <input class="input" type="text" id="category-slug" name="slug" value="<%= values.slug || '' %>" placeholder="logicheskie-igry" maxlength="40" aria-describedby="category-slug-hint category-slug-error">
+        <p class="field-hint" id="category-slug-hint">Латиница, цифры и дефис. Оставьте пустым — сгенерируем из названия автоматически.</p>
+        <p class="field-error" id="category-slug-error" data-error-for="slug"><%= errors.slug || '' %></p>
+      </div>
+
+      <div class="field <%= errors.description ? 'has-error' : '' %>">
+        <label class="field__label" for="category-description">Короткое описание</label>
+        <textarea class="input textarea" id="category-description" name="description" rows="3" maxlength="200" placeholder="О чём эта категория и для кого она..."><%= values.description || '' %></textarea>
+        <p class="field-hint">До 200 символов. Показывается на карточке категории на главной.</p>
+        <p class="field-error" id="category-description-error" data-error-for="description"><%= errors.description || '' %></p>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--lg btn--block"><%- icons.plus %> Добавить категорию</button>
+    </form>
+
+    <div class="admin-tip">
+      <span class="admin-tip__icon" aria-hidden="true"><%- icons.info %></span>
+      <p>Например, для категории «Логические игры» можно не указывать slug — он получится <code>logicheskie-igry</code>. Если такой slug уже занят, к нему добавится номер.</p>
+    </div>
+  </div>
+
+  <!-- Список категорий -->
+  <div class="admin-card admin-cat-list-card">
+    <div class="admin-card__head-row">
+      <h2 class="admin-card__title">Существующие категории</h2>
+      <span class="count-badge"><%= categories.length %></span>
+    </div>
+
+    <% if (!categories.length) { %>
+      <div class="admin-empty admin-empty--in-card">
+        <span class="admin-empty__icon" aria-hidden="true"><%- icons.filter %></span>
+        <h3 class="admin-empty__title">Категорий пока нет</h3>
+        <p class="admin-empty__text">Добавьте первую категорию в форме слева — после этого можно будет добавлять товары.</p>
+      </div>
+    <% } else { %>
+      <ul class="admin-cat-list">
+        <% categories.forEach(function (category) { %>
+          <li class="admin-cat-item" data-category-row="<%= category.id %>">
+            <span class="admin-cat-item__icon admin-cat-item__icon--<%= category.slug %>" aria-hidden="true"><%- icons[category.icon] || icons.dice %></span>
+            <div class="admin-cat-item__info">
+              <div class="admin-cat-item__title">
+                <strong><%= category.name %></strong>
+                <code class="admin-cat-item__slug"><%= category.slug %></code>
+              </div>
+              <p class="admin-cat-item__desc"><%= category.description || 'Описание не задано — на главной будет показан нейтральный текст.' %></p>
+              <div class="admin-cat-item__stats">
+                <span><strong><%= category.total_count %></strong> <%= plural(category.total_count, 'товар', 'товара', 'товаров') %></span>
+                <span class="admin-cat-item__stat-ok"><strong><%= category.available_count %></strong> в наличии</span>
+                <span class="admin-cat-item__stat-muted"><%= category.published_count %> опубликовано</span>
+                <span class="admin-cat-item__id">ID <%= category.id %></span>
+              </div>
+            </div>
+            <form action="/admin/categories/<%= category.id %>/delete" method="post" class="inline-form admin-cat-item__delete-form" <% if (category.total_count === 0) { %>data-confirm="Удалить категорию «<%= category.name %>»? Это действие нельзя отменить."<% } %>>
+              <button type="submit" class="btn btn--danger-outline btn--sm" <%= category.total_count > 0 ? 'disabled' : '' %> title="<%= category.total_count > 0 ? 'Нельзя удалить категорию, пока в ней есть товары' : 'Удалить категорию' %>"><%- icons.trash %> Удалить</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="admin-table-foot">
+        <span>Кнопка удаления недоступна для категорий, в которых есть товары.</span>
+        <span>Категория без товаров удаляется сразу.</span>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>
